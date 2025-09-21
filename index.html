@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome | Varshini's Recipe World</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Gradient background */
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      background: linear-gradient(135deg, #ff7eb3, #ff758c, #ff9a8b);
+      overflow: hidden;
+      animation: fadeIn 2s ease-in-out;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Logo */
+    .logo {
+      width: 180px;
+      margin-bottom: 20px;
+      animation: bounce 2s infinite;
+    }
+
+    /* Welcome Text */
+    h1 {
+      font-size: 2.5rem;
+      color: white;
+      text-align: center;
+      animation: slideIn 2s ease-out;
+    }
+
+    p {
+      font-size: 1.2rem;
+      color: #fff;
+      margin-bottom: 30px;
+      animation: slideIn 3s ease-out;
+    }
+
+    /* Explore Button */
+    .explore-btn {
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      background: white;
+      color: #ff4e50;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: bold;
+      animation: bounce 1.5s infinite;
+      transition: 0.4s;
+    }
+
+    .explore-btn:hover {
+      background: #ff4e50;
+      color: white;
+    }
+
+    /* Floating food icons */
+    .icon {
+      position: absolute;
+      font-size: 2rem;
+      opacity: 0.8;
+      animation: float 6s infinite ease-in-out;
+    }
+
+    .icon1 { top: 10%; left: 20%; animation-delay: 0s; }
+    .icon2 { top: 30%; left: 70%; animation-delay: 2s; }
+    .icon3 { top: 60%; left: 40%; animation-delay: 4s; }
+    .icon4 { top: 80%; left: 80%; animation-delay: 1s; }
+
+    /* Animations */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo -->
+  <img src="logo.png" alt="Varshini's Logo" class="logo">
+
+  <!-- Welcome Text -->
+  <h1>Welcome to Varshini’s Recipe World 🍴</h1>
+  <p>Delicious Recipes at Your Fingertips</p>
+
+  <!-- Explore Button -->
+  <button class="explore-btn" onclick="goToRecipes()">Explore</button>
+
+  <!-- Floating Food Icons -->
+  <div class="icon icon1">🍕</div>
+  <div class="icon icon2">🥗</div>
+  <div class="icon icon3">🍰</div>
+  <div class="icon icon4">🥤</div>
+  <div class="icon icon5">🍔</div>
+  
+
+  <script>
+    function goToRecipes() {
+      document.body.style.transition = "opacity 1s";
+      document.body.style.opacity = 0;
+      setTimeout(() => {
+        window.location.href = "recipe.html";
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

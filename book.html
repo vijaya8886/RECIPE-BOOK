@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Recipe Book</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🍴 My Recipe Book</h1>
+    <input type="text" id="search" placeholder="Search recipes...">
+    <div class="categories">
+      <button onclick="filterRecipes('all')">All</button>
+      <button onclick="filterRecipes('breakfast')">Breakfast</button>
+      <button onclick="filterRecipes('lunch')">Lunch</button>
+      <button onclick="filterRecipes('dinner')">Dinner</button>
+      <button onclick="filterRecipes('dessert')">Dessert</button>
+    </div>
+    <button id="toggle-theme">🌙 Dark Mode</button>
+  </header>
+
+  <main id="recipe-list">
+    <!-- Recipe Cards -->
+    <div class="recipe-card" data-category="breakfast">
+      <img src="https://source.unsplash.com/300x200/?pancakes" alt="Pancakes">
+      <h3>Pancakes</h3>
+      <p>Fluffy breakfast pancakes with honey.</p>
+      <button onclick="showRecipe('pancakes')">View Recipe</button>
+    </div>
+
+    <div class="recipe-card" data-category="lunch">
+      <img src="https://source.unsplash.com/300x200/?salad" alt="Salad">
+      <h3>Veggie Salad</h3>
+      <p>Healthy lunch salad with fresh veggies.</p>
+      <button onclick="showRecipe('salad')">View Recipe</button>
+    </div>
+
+    <div class="recipe-card" data-category="dinner">
+      <img src="https://source.unsplash.com/300x200/?pasta" alt="Pasta">
+      <h3>Italian Pasta</h3>
+      <p>Delicious pasta with tomato sauce.</p>
+      <button onclick="showRecipe('pasta')">View Recipe</button>
+    </div>
+
+    <div class="recipe-card" data-category="dessert">
+      <img src="https://source.unsplash.com/300x200/?cake" alt="Cake">
+      <h3>Chocolate Cake</h3>
+      <p>Rich and moist chocolate cake.</p>
+      <button onclick="showRecipe('cake')">View Recipe</button>
+    </div>
+  </main>
+
+  <!-- Popup Recipe Modal -->
+  <div id="recipe-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h2 id="recipe-title"></h2>
+      <img id="recipe-img" src="" alt="">
+      <h3>Ingredients:</h3>
+      <ul id="recipe-ingredients"></ul>
+      <h3>Steps:</h3>
+      <ol id="recipe-steps"></ol>
+    </div>
+  </div>
+  <link rel="book.css" href="book.css">
+  <script src="script.js"></script>
+
+</body>
+</html>

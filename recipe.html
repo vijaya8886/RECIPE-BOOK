@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Stylish Recipe Book — Varshini</title>
+<style>
+  :root{
+    --accent:#ff6b6b;
+    --accent-2:#f9a826;
+    --card-bg:rgba(255,255,255,0.95);
+    --glass: rgba(255,255,255,0.08);
+    --text:#1b1b1b;
+    --muted:#666;
+    --radius:14px;
+  }
+
+  /* Page gradient background (mixed sunset) */
+  body{
+    margin:0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecf85 30%, #f6d365 50%, #c0a6ff 100%);
+    min-height:100vh;
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  /* Container */
+  .wrap{
+    max-width:1200px;
+    margin:32px auto;
+    padding:24px;
+    backdrop-filter: blur(6px);
+    border-radius:20px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.6));
+    box-shadow: 0 8px 30px rgba(11,11,11,0.12);
+  }
+
+  header.top{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+
+  .title {
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .title .logo{
+    width:56px;height:56px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.12);
+  }
+  h1{font-size:20px;margin:0}
+  p.sub{margin:0;color:var(--muted);font-size:13px}
+
+  /* Controls */
+  .controls{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .search {
+    display:flex;align-items:center;gap:8px;
+    background:var(--card-bg);padding:8px 12px;border-radius:999px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.06);
+  }
+  .search input{
+    border:0;outline:0;background:transparent;font-size:14px;width:220px;
+  }
+
+  .chip {
+    padding:8px 12px;border-radius:999px;border:none;cursor:pointer;background:transparent;
+    box-shadow: inset 0 0 0 1px rgba(27,27,27,0.06);
+    transition:all .22s;
+    font-weight:600;
+  }
+  .chip.active{
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:white;transform:translateY(-3px);
+    box-shadow:0 8px 20px rgba(0,0,0,0.12);
+  }
+
+  /* Filters row */
+  .filters {
+    display:flex;
+    gap:10px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin:14px 0 22px 0;
+  }
+
+  .filters .label{font-size:13px;color:var(--muted);margin-right:6px}
+
+  /* Grid */
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+    gap:18px;
+  }
+
+  /* Card */
+  .card{
+    background:var(--card-bg); border-radius:var(--radius); overflow:hidden;
+    box-shadow: 0 8px 20px rgba(11,11,11,0.08);
+    transform:translateY(0); transition:transform .25s ease, box-shadow .25s ease;
+    position:relative;
+    min-height:320px;
+    display:flex;flex-direction:column;
+  }
+  .card:hover{ transform: translateY(-8px); box-shadow:0 18px 36px rgba(11,11,11,0.14); }
+
+  .card .thumb{
+    height:150px; overflow:hidden; position:relative;
+  }
+  .card img{
+    width:100%; height:100%; object-fit:cover; display:block; transition:transform .45s ease;
+  }
+  .card:hover img{ transform: scale(1.06); }
+
+  .caption {
+    position:absolute; left:10px; bottom:10px; padding:6px 10px; border-radius:12px;
+    background:linear-gradient(90deg, rgba(0,0,0,0.35), rgba(0,0,0,0.15));
+    color:white;font-weight:600;font-size:13px;
+    backdrop-filter: blur(4px);
+  }
+
+  .card-body{
+    padding:12px 14px; display:flex;flex-direction:column;gap:8px;flex:1;
+  }
+  .meta{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .meta .left{ font-weight:700; font-size:16px; }
+  .meta .right { display:flex;gap:8px;align-items:center; }
+
+  .muted { color:var(--muted); font-size:13px; margin-top:4px }
+
+  .card-footer{
+    display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px 16px;
+  }
+  .btn {
+    padding:8px 12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:white;cursor:pointer;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,0.12);
+  }
+  .fav-btn {
+    background:transparent;border-radius:10px;padding:6px;cursor:pointer;border:0;font-size:18px;
+  }
+  .fav-btn.active{ color: #ff3b3b; filter: drop-shadow(0 6px 12px rgba(255,0,0,0.12)); }
+
+  /* Modal (slide-in) */
+  .modal {
+    position:fixed;left:0;right:0;top:0;bottom:0;display:none;
+    background:linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.6));
+    align-items:center;justify-content:center;z-index:60;padding:20px;
+    animation:fadeIn .18s ease;
+  }
+  .modal.show { display:flex; }
+  .modal-panel{
+    width:100%; max-width:920px; background:rgba(255,255,255,0.98); border-radius:16px;
+    transform: translateY(60px); opacity:0; transition: transform .34s cubic-bezier(.2,.9,.2,1), opacity .28s;
+    box-shadow:0 30px 80px rgba(0,0,0,0.28);
+    max-height:90vh; overflow:auto;
+  }
+  .modal.show .modal-panel{ transform: translateY(0); opacity:1; }
+
+  .modal-grid{ display:grid; grid-template-columns: 1fr 380px; gap:0; }
+  @media (max-width:900px){ .modal-grid{ grid-template-columns: 1fr; } .modal-panel{ max-width:680px; } }
+
+  .modal-hero img{ width:100%; height:100%; object-fit:cover; border-top-left-radius:16px; border-bottom-left-radius:16px; }
+  @media (max-width:900px){ .modal-hero img{ border-radius:12px 12px 0 0; } }
+
+  .modal-content{
+    padding:18px 20px; display:flex;flex-direction:column; gap:10px;
+  }
+  .modal-content h2{ margin:0; }
+  .pill { padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,#fff7f6,#fff4e8);font-weight:700;color:var(--accent-2); display:inline-block; font-size:13px; }
+
+  .list{ margin:0;padding-left:18px }
+  .meta-row{ display:flex;gap:10px;flex-wrap:wrap; align-items:center; color:var(--muted); font-size:13px; }
+
+  /* small UI niceties */
+  .tag { font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.05); }
+  .section-title{ font-weight:800; margin-top:6px; margin-bottom:6px; color:#222 }
+  .controls .small { font-size:13px; color:var(--muted); }
+
+  /* animations */
+  @keyframes fadeIn{ from{ opacity:0 } to{ opacity:1 } }
+  .fade-up { opacity:0; transform: translateY(8px); animation: slideUp .5s forwards; }
+  @keyframes slideUp{ to{ opacity:1; transform:none } }
+
+  /* responsive tweaks */
+  @media (max-width:700px){
+    .search input{ width:120px }
+    .grid{ grid-template-columns: repeat(auto-fill,minmax(170px,1fr)); }
+  }
+
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="title">
+        <div class="logo">RB</div>
+        <div>
+          <h1>My Stylish Recipe Book</h1>
+          <p class="sub">50+ dishes • Categories • Favorites </p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10.5" cy="10.5" r="6.5" stroke="#333" stroke-width="2"/></svg>
+          <input id="searchInput" placeholder="Search recipes, e.g., dosa, biryani..." oninput="renderGrid()" />
+        </div>
+        <div class="small controls-label" style="display:flex;align-items:center;gap:8px;">
+          <span class="controls small">Sort:</span>
+          <select id="sortBy" onchange="renderGrid()" style="padding:8px;border-radius:8px;border:0;background:var(--card-bg);">
+            <option value="relevance">Relevance</option>
+            <option value="time-asc">Time: Low → High</option>
+            <option value="time-desc">Time: High → Low</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- filter chips -->
+    <div class="filters" id="chipsRow">
+      <!-- chips are injected dynamically -->
+    </div>
+
+    <!-- grid -->
+    <main>
+      <section class="grid" id="grid"></section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-panel">
+      <div class="modal-grid">
+        <div class="modal-hero" id="modalHero">
+          <img id="modalImg" src="" alt="recipe image" />
+        </div>
+        <div class="modal-content">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <h2 id="modalTitle"></h2>
+              <div class="meta-row" id="modalMeta"></div>
+            </div>
+            <div>
+              <button class="btn" id="modalFavBtn" onclick="toggleFavModal(event)">❤ Favorite</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title">Ingredients</div>
+            <ul id="modalIngredients" class="list"></ul>
+          </div>
+
+          <div>
+            <div class="section-title">Steps</div>
+            <ol id="modalSteps" class="list"></ol>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/*
+  Data structure:
+  - id: unique key
+  - title, category, flavor (string), time (mins), servings, img, short, ingredients[], steps[]
+  - Use images from unsplash (query)
+  - We'll generate 52+ items across categories
+*/
+
+const recipes = [
+  // South Indian (10)
+  {id:'dosa', title:'Masala Dosa', category:'south-indian', flavor:'savory', time:40, servings:2,
+   img:'masala dosa.jpg',
+   short:'Crispy dosa with spiced potato filling.',
+   ingredients:['2 cups idli rice + urad dal batter','Potatoes','Onion','Mustard seeds','Curry leaves','Turmeric','Salt'],
+   steps:['Boil and mash potatoes.','Tempered mustard seeds & curry leaves, add onions & spices.','Mix with potatoes.','Spread dosa batter thin on tawa and cook.','Add filling and fold.']},
+
+  {id:'idli', title:'Idli & Sambar', category:'south-indian', flavor:'comfort', time:90, servings:4,
+   img:'idly sambar.jpg',
+   short:'Soft steamed idlis served with hot sambar.',
+   ingredients:['Rice','Urad dal','Toor dal','Tamarind','Vegetables for sambar','Sambar powder','Salt'],
+   steps:['Soak, grind and ferment batter overnight.','Steam idlis.','Cook sambar with toor dal and vegetables.','Serve hot with chutney.']},
+
+  {id:'upma', title:'Rava Upma', category:'south-indian', flavor:'savory', time:20, servings:2,
+   img:'upma.webp',
+   short:'Semolina upma with veggies and nuts.',
+   ingredients:['Rava/semolina','Onion','Mustard seeds','Cashews','Green chillies','Veggies','Salt'],
+   steps:['Roast rava lightly.','Prepare tempering and sauté veggies.','Add rava and water; cook till soft.']},
+
+  {id:'vada', title:'Medu Vada', category:'south-indian', flavor:'fried', time:35, servings:4,
+   img:'vada.jpg',
+   short:'Crispy lentil donuts served with chutney.',
+   ingredients:['Urad dal','Green chillies','Curry leaves','Salt','Oil to fry'],
+   steps:['Soak and grind urad dal to batter.','Mix spices; shape into vadas.','Deep fry till golden.']},
+
+  {id:'pongal', title:'Ven Pongal', category:'south-indian', flavor:'comfort', time:30, servings:2,
+   img:'vegpongal.jpg',
+   short:'Creamy rice and lentil dish tempered with ghee.',
+   ingredients:['Rice','Moong dal','Ghee','Black pepper','Cumin','Cashews','Salt'],
+   steps:['Cook rice and dal together.','Temper with ghee, pepper and cumin.','Garnish with fried cashews.']},
+
+  {id:'chettinad-chicken', title:'Chettinad Chicken', category:'south-indian', flavor:'spicy', time:60, servings:4,
+   img:'chettinad chicken.webp',
+   short:'Aromatic and spicy South Indian chicken curry.',
+   ingredients:['Chicken pieces','Fresh spices (pepper, fennel)','Tomatoes','Onion','Curry leaves','Coconut'],
+   steps:['Dry roast and grind spices.','Make masala and cook chicken till tender.']},
+
+  {id:'rasam', title:'Tomato Rasam', category:'south-indian', flavor:'tangy', time:25, servings:4,
+   img:'tomato rasam.png',
+   short:'Tangy spiced tomato soup served with rice.',
+   ingredients:['Tomatoes','Tamarind','Rasam powder','Mustard seeds','Curry leaves'],
+   steps:['Boil tomatoes, add tamarind and spices.','Temper with mustard seeds and curry leaves.']},
+
+  {id:'puliohora', title:'Pulihora (Tamarind Rice)', category:'south-indian', flavor:'tangy', time:30, servings:4,
+   img:'pulihora.webp',
+   short:'Flavorful tamarind rice with peanuts and curry leaves.',
+   ingredients:['Cooked rice','Tamarind paste','Peanuts','Chana dal','Curry leaves','Spices'],
+   steps:['Prepare tamarind paste with spices.','Mix with rice and garnish with roasted peanuts.']},
+
+  {id:'egg curry', title:'Egg Curry (South Style)', category:'south-indian', flavor:'comfort', time:40, servings:3,
+   img:'egg curry.avif',
+   short:'Spiced egg curry with coconut and curry leaves.',
+   ingredients:['Boiled eggs','Onions','Tomatoes','Coconut','Spices','Curry leaves'],
+   steps:['Prepare masala gravy, add coconut paste, add boiled eggs and simmer.']},
+
+  {id:'kurma', title:'Vegetable Kurma', category:'south-indian', flavor:'creamy', time:35, servings:4,
+   img:'vegetable kurma.webp',
+   short:'Creamy coconut-based mixed vegetable curry.',
+   ingredients:['Mixed vegetables','Coconut','Cashews','Onion','Spices'],
+   steps:['Grind coconut and cashews to paste.','Cook vegetables and add kurma paste.']},
+
+  // North Indian (10)
+  {id:'butter-chicken', title:'Butter Chicken', category:'north-indian', flavor:'creamy', time:60, servings:4,
+   img:'butter chicken.webp',
+   short:'Creamy tomato-based chicken curry.',
+   ingredients:['Chicken','Tomato puree','Butter','Cream','Garam masala','Spices'],
+   steps:['Marinate and cook chicken.','Prepare rich tomato gravy and finish with butter & cream.']},
+
+  {id:'biryani', title:'Hyderabadi Biryani', category:'north-indian', flavor:'aromatic', time:120, servings:6,
+   img:'chicken briyani.webp',
+   short:'Layered fragrant rice with marinated meat.',
+   ingredients:['Basmati rice','Meat (mutton/chicken)','Yogurt','Saffron','Spices'],
+   steps:['Marinate meat; par-cook rice.','Layer and dum cook until done.']},
+
+  {id:'palak-paneer', title:'Palak Paneer', category:'north-indian', flavor:'healthy', time:40, servings:4,
+   img:'palak paneer.webp',
+   short:'Spinach gravy with soft paneer cubes.',
+   ingredients:['Spinach','Paneer','Garlic','Cream','Spices'],
+   steps:['Blanch and puree spinach.','Cook with spices and add paneer cubes.']},
+
+  {id:'chole', title:'Chole (Chickpea Curry)', category:'north-indian', flavor:'spicy', time:60, servings:4,
+   img:'chole.webp',
+   short:'Tangy & spicy chickpea curry perfect with bhature.',
+   ingredients:['Chickpeas','Onion','Tomato','Chole masala','Ginger','Garlic'],
+   steps:['Soak & cook chickpeas.','Prepare gravy and simmer chickpeas in spices.']},
+
+  {id:'rajma', title:'Rajma Masala', category:'north-indian', flavor:'comfort', time:70, servings:4,
+   img:'rajma.jpg',
+   short:'Kidney bean curry with soft texture.',
+   ingredients:['Rajma','Onion','Tomato','Spices','Ginger','Garlic'],
+   steps:['Soak rajma overnight and pressure cook.','Make masala gravy and add rajma.']},
+
+  {id:'aloo-paratha', title:'Aloo Paratha', category:'north-indian', flavor:'hearty', time:45, servings:3,
+   img:'aloo paratha.webp',
+   short:'Stuffed potato flatbread with butter.',
+   ingredients:['Wheat flour','Potatoes','Spices','Ghee'],
+   steps:['Make dough; prepare spiced potato filling.','Stuff and roll parathas, cook on tawa.']},
+
+  {id:'paneer-tikka', title:'Paneer Tikka', category:'north-indian', flavor:'grilled', time:35, servings:3,
+   img:'paneer tikka.webp',
+   short:'Marinated paneer cubes grilled to perfection.',
+   ingredients:['Paneer','Yogurt','Spices','Bell peppers','Onion'],
+   steps:['Marinate paneer and veggies.','Grill or bake until charred edges.']},
+
+  {id:'dal-makhani', title:'Dal Makhani', category:'north-indian', flavor:'rich', time:90, servings:4,
+   img:'dal makkani.jpg',
+   short:'Slow-cooked black lentils with butter & cream.',
+   ingredients:['Black urad dal','Rajma','Butter','Cream','Tomato','Spices'],
+   steps:['Soak and slow-cook dal.','Prepare masala and simmer with butter & cream.']},
+
+  {id:'kadhai-paneer', title:'Kadhai Paneer', category:'north-indian', flavor:'spicy', time:30, servings:3,
+   img:'kadai paneer.jpg',
+   short:'Spicy paneer dish cooked in kadhai with capsicum.',
+   ingredients:['Paneer','Capsicum','Onion','Tomato','Spices'],
+   steps:['Prepare kadhai masala; add paneer and capsicum.','Cook until masala coats paneer.']},
+
+  {id:'jalebi', title:'Jalebi', category:'north-indian', flavor:'sweet', time:40, servings:4,
+   img:'jalebi.webp',
+   short:'Crispy syrupy spiral sweets.',
+   ingredients:['Maida','Yogurt','Sugar','Saffron','Ghee'],
+   steps:['Make batter and ferment slightly.','Fry in circular shapes and soak in sugar syrup.']},
+
+  // Snacks (10)
+  {id:'samosa', title:'Aloo Samosa', category:'snacks', flavor:'spicy', time:50, servings:6,
+   img:'aloo samosa.webp',
+   short:'Crunchy pastry stuffed with spicy potato.',
+   ingredients:['Maida','Potatoes','Peas','Spices','Oil'],
+   steps:['Make dough and potato filling.','Shape samosas and deep fry until golden.']},
+
+  {id:'pakora', title:'Onion Pakora', category:'snacks', flavor:'crispy', time:25, servings:4,
+   img:'onion-pakoda.jpg',
+   short:'Crispy gram-flour fritters with onions.',
+   ingredients:['Besan','Onions','Spices','Oil'],
+   steps:['Mix batter with onions and spices.','Deep fry spoonfuls until crisp.']},
+
+  {id:'cutlet', title:'Veg Cutlet', category:'snacks', flavor:'savory', time:40, servings:4,
+   img:'vegcutlet.jpg',
+   short:'Potato & veg patties shallow fried.',
+   ingredients:['Potatoes','Mixed veggies','Breadcrumbs','Spices'],
+   steps:['Boil potatoes and mash; mix veggies and spices.','Shape patties, coat and fry.']},
+
+  {id:'pani-puri', title:'Pani Puri / Golgappa', category:'snacks', flavor:'tangy', time:30, servings:4,
+   img:'panipuri.webp',
+   short:'Crispy hollow puris filled with flavored water.',
+   ingredients:['Puris','Tamarind water','Potato masala','Chaat masala'],
+   steps:['Prepare flavored pani and fillings.','Assemble and serve immediately.']},
+
+  {id:'pav-bhaji', title:'Pav Bhaji', category:'snacks', flavor:'spicy', time:45, servings:4,
+   img:'pavbhaji2.webp',
+   short:'Spicy mashed vegetable curry served with buttered pav.',
+   ingredients:['Mixed vegetables','Pav masala','Butter','Pav buns'],
+   steps:['Boil and mash vegetables.','Cook with masala and serve with buttered pav.']},
+
+  {id:'bread-roll', title:'Bread Rolls', category:'snacks', flavor:'savory', time:40, servings:5,
+   img:'breadrollss.jpg',
+   short:'Crispy rolls stuffed with spicy filling.',
+   ingredients:['Bread','Potatoes','Spices','Breadcrumbs','Oil'],
+   steps:['Prepare filling and stuff bread.','Coat and deep fry or bake.']},
+
+  {id:'corn-chaat', title:'Corn Chaat', category:'snacks', flavor:'tangy', time:10, servings:2,
+   img:'corn chat.webp',
+   short:'Quick tangy spiced corn salad.',
+   ingredients:['Boiled corn','Lime','Chaat masala','Butter','Coriander'],
+   steps:['Toss boiled corn with spices, butter and lime.']},
+
+  {id:'peasraattu', title:'pesaraattu', category:'snacks', flavor:'healthy', time:25, servings:3,
+   img:'pesarattu.webp',
+   short:'Savory pancake made with moong dal batter.',
+   ingredients:['Moong dal','Spices','Green chillies','Onion'],
+   steps:['Soak dal, grind into batter and make thin pancakes.']},
+
+  {id:'kachori', title:'Kachori', category:'snacks', flavor:'spicy', time:60, servings:6,
+   img:'kachori.webp',
+   short:'Deep fried stuffed pastries with lentil filling.',
+   ingredients:['Maida','Lentils/spices for filling','Oil'],
+   steps:['Prepare filling, make dough, stuff and fry until golden.']},
+
+  {id:'corn-dogs', title:'Mini Corn Dogs (snack twist)', category:'snacks', flavor:'fun', time:35, servings:6,
+   img:'Mini-Corn-Dogs.jpg',
+   short:'Kid-friendly mini corn dogs with sweet batter.',
+   ingredients:['Sausages','Cornmeal','Flour','Eggs','Oil'],
+   steps:['Coat sausages in batter and deep fry until golden.']},
+
+  // Mocktails (6)
+  {id:'mojito2', title:'Virgin Mojito', category:'mocktails', flavor:'refreshing', time:8, servings:2,
+   img:'mojito.jpg',
+   short:'Minty lime cooler for hot days.',
+   ingredients:['Mint leaves','Lime','Sugar','Soda','Ice'],
+   steps:['Muddle mint and lime, add sugar & ice, top with soda.']},
+
+  {id:'masala-chai-iced', title:'Iced Masala Chai', category:'mocktails', flavor:'spiced', time:18, servings:2,
+   img:'iced masala chai.jpg',
+   short:'Chilled spiced tea cooler with milk.',
+   ingredients:['Tea leaves','Milk','Spices','Sugar','Ice'],
+   steps:['Brew strong masala chai, cool and serve over ice.']},
+
+  {id:'mango-lassi', title:'Mango Lassi', category:'mocktails', flavor:'creamy', time:6, servings:2,
+   img:'mango lassi.jpg',
+   short:'Sweet mango yogurt drink.',
+   ingredients:['Ripe mango','Yogurt','Sugar','Cardamom'],
+   steps:['Blend mango and yogurt with sugar; garnish with cardamom.']},
+
+  {id:'nimbu-panni', title:'Nimbu Pani (Lemonade)', category:'mocktails', flavor:'citrus', time:5, servings:2,
+   img:'nimbupani.jpg',
+   short:'Refreshing lemon drink with a pinch of spice.',
+   ingredients:['Lemon','Sugar','Salt','Ice','Mint'],
+   steps:['Mix lemon juice, sugar and salt; add ice and mint.']},
+
+  {id:'rose-soda', title:'Rose Soda', category:'mocktails', flavor:'floral', time:5, servings:2,
+   img:'rose soda.jpg',
+   short:'Soda flavored with rose syrup and lime.',
+   ingredients:['Rose syrup','Soda','Lime','Ice'],
+   steps:['Mix rose syrup and soda; add lime and ice.']},
+
+  {id:'butterfly-pea', title:'Butterfly Pea Mocktail', category:'mocktails', flavor:'visual', time:10, servings:2,
+   img:'butterfly pea mocktail.jpg',
+   short:'Color-changing drink using butterfly pea flower infusion.',
+   ingredients:['Butterfly pea tea','Lemon','Syrup','Soda'],
+   steps:['Brew tea, add syrup and soda; add lemon to watch color change.']},
+
+  // Cakes & Desserts (8)
+  {id:'redvelvet2', title:'Red Velvet Cake', category:'cakes', flavor:'sweet', time:90, servings:8,
+   img:'redvelvet.webp',
+   short:'Moist red cake with cream cheese frosting.',
+   ingredients:['Flour','Cocoa powder','Butter','Cocoa','Cream cheese'],
+   steps:['Prepare batter, bake, cool and frost with cream cheese.']},
+
+  {id:'brownie', title:'Chocolate Brownie', category:'cakes', flavor:'chocolate', time:40, servings:8,
+   img:'choclate browine.jpg',
+   short:'Dense fudgy chocolate brownies.',
+   ingredients:['Chocolate','Butter','Flour','Sugar','Eggs'],
+   steps:['Melt chocolate & butter, mix with other ingredients, bake until set.']},
+
+  {id:'gulab-jamun', title:'Gulab Jamun', category:'cakes', flavor:'syrupy', time:60, servings:6,
+   img:'Gulab-Jamun.jpg',
+   short:'Soft milk dumplings soaked in rose syrup.',
+   ingredients:['Milk powder','Flour','Sugar','Cardamom','Rose water'],
+   steps:['Prepare dough, shape dumplings, fry and soak in syrup.']},
+
+  {id:'rasmalai', title:'Rasmalai', category:'cakes', flavor:'creamy', time:70, servings:6,
+   img:'Rasmalai.jpg',
+   short:'Soft paneer discs in sweet flavored milk.',
+   ingredients:['Milk','Paneer','Sugar','Saffron','Cardamom'],
+   steps:['Make paneer balls, cook in sugar syrup, soak in flavored milk.']},
+
+  {id:'kulfi', title:'Mango Kulfi', category:'cakes', flavor:'frozen', time:8, servings:4,
+   img:'Mango-Kulfi.jpg',
+   short:'Creamy frozen dessert flavored with mango.',
+   ingredients:['Milk','Mango','Sugar','Cardamom'],
+   steps:['Blend mango with condensed milk and freeze in molds.']},
+
+  {id:'tiramisu', title:'Tiramisu (fusion)', category:'cakes', flavor:'coffee', time:40, servings:6,
+   img:'tiramisu.jpg',
+   short:'Layered coffee-flavored dessert with mascarpone.',
+   ingredients:['Mascarpone','Ladyfingers','Espresso','Cocoa powder','Sugar'],
+   steps:['Layer soaked ladyfingers and cream; chill and dust cocoa.']},
+
+  {id:'carrot-cake', title:'Carrot Cake', category:'cakes', flavor:'spiced', time:70, servings:8,
+   img:'carrot cake.jpg',
+   short:'Moist cake with grated carrots & cream cheese frosting.',
+   ingredients:['Carrot','Flour','Sugar','Cinnamon','Cream cheese'],
+   steps:['Mix batter with carrots and spices; bake and frost.']},
+
+  {id:'cheesecake', title:'Classic Cheesecake', category:'cakes', flavor:'rich', time:90, servings:8,
+   img:'creamy cheese cake.jpg',
+   short:'Creamy baked cheesecake with biscuit base.',
+   ingredients:['Cream cheese','Biscuits','Butter','Sugar','Eggs'],
+   steps:['Prepare base, mix filling and bake in water bath; chill.']},
+
+  // More popular dishes to reach 50+ (add variety) - 14 more
+  {id:'pulao', title:'Vegetable Pulao', category:'north-indian', flavor:'aromatic', time:30, servings:4,
+   img:'vegetable pulavo.jpg',
+   short:'One-pot fragrant vegetable rice.',
+   ingredients:['Basmati rice','Mixed veggies','Spices','Ghee'],
+   steps:['Sauté spices and vegetables; add rice and water; cook.']},
+
+  {id:'masala-chai', title:'Masala Chai', category:'snacks', flavor:'spiced', time:10, servings:2,
+   img:'masala chai.jpg',
+   short:'Hot spiced tea with milk.',
+   ingredients:['Tea leaves','Milk','Spices','Sugar'],
+   steps:['Boil spices & tea; add milk and simmer.']},
+
+  {id:'fish-curry', title:'Kerala Fish Curry', category:'south-indian', flavor:'tangy', time:40, servings:3,
+   img:'kerala fish curry.JPG',
+   short:'Tangy fish curry with coconut and tamarind.',
+   ingredients:['Fish','Tamarind','Coconut','Spices'],
+   steps:['Prepare coconut masala and cook fish gently in gravy.']},
+
+  {id:'bhel', title:'Bhel Puri', category:'snacks', flavor:'tangy', time:10, servings:3,
+   img:'bhel-puri.webp',
+   short:'Tangy crunchy street-style chaat.',
+   ingredients:['Puffed rice','Sev','Chutneys','Veggies','Lime'],
+   steps:['Mix all ingredients and serve immediately.']},
+
+  {id:'butter-naan', title:'Butter Naan', category:'north-indian', flavor:'bready', time:60, servings:4,
+   img:'butternaan.jpg',
+   short:'Soft flatbread finished with butter.',
+   ingredients:['Flour','Yeast','Yogurt','Milk','Butter'],
+   steps:['Prepare dough, rest, roll and cook in tawa/oven; finish with butter.']},
+
+  {id:'pani-puri2', title:'Dahi Puri', category:'snacks', flavor:'refreshing', time:15, servings:4,
+   img:'dahipuri.jpg',
+   short:'Mini puris filled with yogurt and chutneys.',
+   ingredients:['Puris','Yogurt','Chutneys','Potato masala','Sev'],
+   steps:['Assemble puris with fillings and top with sev and chutneys.']},
+
+  {id:'matar-paneer', title:'Matar Paneer', category:'north-indian', flavor:'comfort', time:35, servings:3,
+   img:'matarpanner.webp',
+   short:'Peas and paneer cooked in tomato gravy.',
+   ingredients:['Paneer','Peas','Tomato','Spices'],
+   steps:['Cook peas and paneer in a spiced tomato gravy.']},
+
+  {id:'tandoori-chicken', title:'Tandoori Chicken (Oven)', category:'north-indian', flavor:'smoky', time:90, servings:4,
+   img:'tandoori chicken.jpg',
+   short:'Marinated chicken oven-roasted with smoky flavor.',
+   ingredients:['Chicken','Yogurt','Tandoori masala','Lemon'],
+   steps:['Marinate and oven roast until cooked and charred.']},
+
+  {id:'mushroom-masala', title:'Mushroom Masala', category:'north-indian', flavor:'umami', time:30, servings:3,
+   img:'mushroom masala.jpg',
+   short:'Spiced mushroom curry great with roti.',
+   ingredients:['Mushrooms','Onion','Tomato','Spices'],
+   steps:['Sauté mushrooms and simmer in masala.']},
+
+  {id:'pavbhaji2', title:'Paneer Pav Bhaji (fusion)', category:'snacks', flavor:'buttery', time:45, servings:4,
+   img:'paneerpavbhaji.avif',
+   short:'Buttery bhaji with paneer chunks served with pav.',
+   ingredients:['Paneer','Mixed veggies','Pav masala','Butter'],
+   steps:['Mash veggies and cook with spices and paneer; serve with pav.']},
+
+  {id:'aloo-gobi', title:'Aloo Gobi', category:'north-indian', flavor:'earthy', time:35, servings:3,
+   img:'aloo gobi.jpg',
+   short:'Potato and cauliflower dry curry.',
+   ingredients:['Potato','Cauliflower','Spices','Tomato','Coriander'],
+   steps:['Cook potatoes and cauliflower with spices until tender.']},
+
+  {id:'fishfry',title:'south style fish fry', category:'south-indian', flavor:'spicy', time:25, servings:2,
+   img:'fishfry.jpg',
+   short:'Crispy spicy pan-fried fish with tangy touch.',
+   ingredients:['Fish fillets','Spice paste','Rice flour','Oil'],
+   steps:['Marinate, coat and shallow fry until crisp.']},
+
+  {id:'prawn-curry', title:'Goan Prawn Curry', category:'south-indian', flavor:'coconut', time:35, servings:3,
+   img:'goanprawn curry.jpg',
+   short:'Tangy coconut-based prawn curry from Goa.',
+   ingredients:['Prawns','Coconut','Tamarind','Goan masala'],
+   steps:['Prepare coconut masala and simmer prawns till cooked.']},
+
+  {id:'veg-hakka', title:'Veg Hakka Noodles (Indo-Chinese)', category:'snacks', flavor:'umami', time:20, servings:3,
+   img:'veghakka noodles.avif',
+   short:'Stir-fried noodles tossed with veggies & sauces.',
+   ingredients:['Noodles','Mixed veggies','Soy sauce','Vinegar','Chilli sauce'],
+   steps:['Stir fry veggies and toss with cooked noodles and sauces.']},
+
+  {id:'egg-fried-rice', title:'Egg Fried Rice', category:'snacks', flavor:'savory', time:15, servings:3,
+   img:'egg friedrice.jpg',
+   short:'Quick fried rice with egg and veggies.',
+   ingredients:['Cooked rice','Eggs','Veggies','Soy sauce'],
+   steps:['Scramble eggs and stir fry with rice and sauces.']},
+
+  {id:'shahi-paneer', title:'Shahi Paneer', category:'north-indian', flavor:'rich', time:45, servings:3,
+   img:'shahi paneer.avif',
+   short:'Royal creamy paneer curry with nuts and cream.',
+   ingredients:['Paneer','Cashew paste','Cream','Tomato','Spices'],
+   steps:['Prepare gravy with cashew paste and cream; add paneer.']},
+
+];
+
+// derive categories dynamically
+const categories = ['all', ...Array.from(new Set(recipes.map(r=>r.category)))];
+
+// favorites in localStorage
+const FAV_KEY = 'rb_favs_v1';
+let favorites = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+
+// Build chips UI
+const chipsRow = document.getElementById('chipsRow');
+let activeCategory = 'all';
+let activeFlavor = 'all';
+
+function renderChips(){
+  chipsRow.innerHTML = '';
+  // category chips
+  categories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'chip '+ (cat===activeCategory? 'active':'');
+    btn.innerText = cat === 'all' ? 'All' : prettify(cat);
+    btn.onclick = ()=>{ activeCategory = cat; renderChips(); renderGrid(); };
+    chipsRow.appendChild(btn);
+  });
+
+  // flavor filter (unique flavors)
+  const flavors = ['all', ...Array.from(new Set(recipes.map(r=>r.flavor)))];
+  const spacer = document.createElement('div'); spacer.style.flex='1';
+  chipsRow.appendChild(spacer);
+
+  const label = document.createElement('div'); label.className='label muted'; label.innerText = 'Flavors:';
+  label.style.alignSelf='center'; chipsRow.appendChild(label);
+
+  flavors.forEach(fl => {
+    const btn = document.createElement('button');
+    btn.className = 'chip '+ (fl===activeFlavor? 'active':'');
+    btn.innerText = fl === 'all' ? 'All' : capitalize(fl);
+    btn.onclick = ()=>{ activeFlavor = fl; renderChips(); renderGrid(); };
+    chipsRow.appendChild(btn);
+  });
+
+  // clear favorites quick button
+  const clear = document.createElement('button');
+  clear.className='chip'; clear.style.marginLeft='12px';
+  clear.innerText = 'Clear Favorites';
+  clear.onclick = ()=>{ if(confirm('Remove all favorites?')){ favorites=[]; saveFavs(); renderGrid(); } };
+  chipsRow.appendChild(clear);
+}
+
+// Helper display formatting
+function prettify(s){ return s.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()); }
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+// Render grid based on filters/search
+const grid = document.getElementById('grid');
+
+function renderGrid(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const sortBy = document.getElementById('sortBy').value;
+  let list = recipes.filter(r=>{
+    if(activeCategory !== 'all' && r.category !== activeCategory) return false;
+    if(activeFlavor !== 'all' && r.flavor !== activeFlavor) return false;
+    if(!q) return true;
+    const text = (r.title + ' ' + r.short + ' ' + r.category + ' ' + r.flavor).toLowerCase();
+    return text.includes(q);
+  });
+
+  // sort
+  if(sortBy==='time-asc') list.sort((a,b)=>a.time-b.time);
+  else if(sortBy==='time-desc') list.sort((a,b)=>b.time-a.time);
+
+  grid.innerHTML = '';
+  list.forEach((r, idx) => {
+    const card = document.createElement('article');
+    card.className = 'card fade-up';
+    card.style.animationDelay = (idx*12)+'ms';
+
+    const thumb = document.createElement('div'); thumb.className='thumb';
+    const img = document.createElement('img'); img.src = r.img; img.alt = r.title; img.loading='lazy';
+    thumb.appendChild(img);
+    const caption = document.createElement('div'); caption.className='caption'; caption.innerText = r.category.replace('-',' ');
+    thumb.appendChild(caption);
+
+    const body = document.createElement('div'); body.className='card-body';
+    const meta = document.createElement('div'); meta.className='meta';
+    const left = document.createElement('div'); left.className='left'; left.innerText = r.title;
+    const right = document.createElement('div'); right.className='right';
+    const time = document.createElement('div'); time.className='muted'; time.innerText = `${r.time} mins • ${r.servings} serve`;
+    right.appendChild(time);
+    meta.appendChild(left); meta.appendChild(right);
+
+    const short = document.createElement('div'); short.className='muted'; short.innerText = r.short;
+
+    body.appendChild(meta); body.appendChild(short);
+
+    const footer = document.createElement('div'); footer.className='card-footer';
+    const viewBtn = document.createElement('button'); viewBtn.className='btn'; viewBtn.innerText='View';
+    viewBtn.onclick = ()=>openModal(r.id);
+    const fav = document.createElement('button'); fav.className='fav-btn'; fav.innerHTML = favorites.includes(r.id) ? '❤' : '♡';
+    if(favorites.includes(r.id)) fav.classList.add('active');
+    fav.onclick = (e)=>{ e.stopPropagation(); toggleFav(r.id, fav); };
+
+    footer.appendChild(viewBtn); footer.appendChild(fav);
+
+    card.appendChild(thumb); card.appendChild(body); card.appendChild(footer);
+
+    // click on card opens modal
+    card.onclick = ()=>openModal(r.id);
+
+    grid.appendChild(card);
+  });
+
+  if(list.length === 0){
+    grid.innerHTML = `<div style="grid-column:1/-1;padding:40px;background:rgba(255,255,255,0.6);border-radius:12px;text-align:center;">No recipes found</div>`;
+  }
+}
+
+// Favorites management
+function saveFavs(){ localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); }
+function toggleFav(id, btnEl){
+  if(favorites.includes(id)){ favorites = favorites.filter(x=>x!==id); btnEl.classList.remove('active'); btnEl.innerHTML='♡'; }
+  else { favorites.push(id); btnEl.classList.add('active'); btnEl.innerHTML='❤'; }
+  saveFavs();
+}
+
+function toggleFavModal(ev){
+  ev.stopPropagation();
+  const id = currentModalId;
+  if(!id) return;
+  if(favorites.includes(id)){ favorites = favorites.filter(x=>x!==id); }
+  else favorites.push(id);
+  saveFavs();
+  renderGrid();
+  // update modal button text
+  updateModalFavBtn();
+}
+
+// Modal open/close
+let currentModalId = null;
+function openModal(id){
+  currentModalId = id;
+  const r = recipes.find(x=>x.id===id);
+  if(!r) return;
+  document.getElementById('modalImg').src = r.img;
+  document.getElementById('modalTitle').innerText = r.title;
+  document.getElementById('modalMeta').innerHTML = `<span class="tag">${prettify(r.category)}</span> <span class="tag">${capitalize(r.flavor)}</span> <span class="tag">${r.time} mins</span> <span class="tag">${r.servings} servings</span>`;
+  document.getElementById('modalIngredients').innerHTML = r.ingredients.map(i=>`<li>${i}</li>`).join('');
+  document.getElementById('modalSteps').innerHTML = r.steps.map(s=>`<li>${s}</li>`).join('');
+  document.getElementById('modal').classList.add('show');
+  document.getElementById('modal').style.display = 'flex';
+  document.querySelector('.modal-panel').scrollTop = 0;
+  updateModalFavBtn();
+}
+
+function updateModalFavBtn(){
+  const btn = document.getElementById('modalFavBtn');
+  if(!currentModalId) return;
+  btn.innerText = favorites.includes(currentModalId) ? '❤ Favorited' : '♡ Favorite';
+}
+
+function closeModal(){
+  currentModalId = null;
+  document.getElementById('modal').classList.remove('show');
+  setTimeout(()=>{ document.getElementById('modal').style.display='none'; }, 280);
+}
+
+// initialize
+renderChips();
+renderGrid();
+saveFavs(); // ensure storage exists
+
+// Optional: keyboard close modal with Esc
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeModal();
+});
+
+// ---- Helpful: easily add new recipe programmatically
+// To add more recipes later, push to `recipes` array and call renderGrid() again.
+
+</script>
+</body>
+</html>
